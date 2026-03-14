@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blue Racks Aquarium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --deep: #030d1a;
+      --ocean: #04223d;
+      --mid: #053a60;
+      --teal: #0a8fa0;
+      --cyan: #00d4e8;
+      --glow: #5bf0ff;
+      --gold: #f0b94a;
+      --cream: #e8f4f8;
+      --white: #ffffff;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--cyan);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,212,232,0.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s ease;
+    }
+
+    /* Bubbles background */
+    .bubbles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(91,240,255,0.35), rgba(0,100,180,0.08));
+      border: 1px solid rgba(91,240,255,0.15);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+
+    /* Underwater shimmer */
+    .shimmer-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse 120% 80% at 50% 100%, rgba(5,58,96,0.6) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 20% 40%, rgba(10,143,160,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 40% at 80% 60%, rgba(0,212,232,0.08) 0%, transparent 60%);
+      animation: shimmer 8s ease-in-out infinite alternate;
+    }
+    @keyframes shimmer {
+      0%   { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 20px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(3,13,26,0.95), transparent);
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(0,212,232,0.4);
+      animation: pulse-logo 3s ease-in-out infinite;
+    }
+    @keyframes pulse-logo {
+      0%, 100% { box-shadow: 0 0 20px rgba(0,212,232,0.4); }
+      50%       { box-shadow: 0 0 35px rgba(91,240,255,0.7); }
+    }
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+    .logo-text span { color: var(--cyan); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: rgba(232,244,248,0.7);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 10px 26px;
+      border-radius: 30px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: none;
+      transition: all 0.3s;
+    }
+    .nav-cta:hover {
+      background: var(--cyan);
+      color: var(--deep);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden; z-index: 1;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0,212,232,0.4);
+      padding: 6px 20px;
+      border-radius: 30px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1.08;
+      margin-bottom: 28px;
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--cyan); }
+    .hero p {
+      font-size: 1.05rem; line-height: 1.75;
+      color: rgba(232,244,248,0.65);
+      max-width: 520px; margin: 0 auto 48px;
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp 0.9s 0.3s ease both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: var(--deep);
+      padding: 16px 40px;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s;
+      box-shadow: 0 8px 30px rgba(0,212,232,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,212,232,0.5);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      padding: 16px 40px;
+      border-radius: 50px;
+      border: 1px solid rgba(232,244,248,0.25);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* hero fish SVG */
+    .hero-fish {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 320px;
+      pointer-events: none; z-index: 1;
+    }
+    .hero-fish svg { width: 100%; height: 100%; }
+
+    /* floating fish */
+    .fish-float {
+      position: absolute; pointer-events: none; opacity: 0.7;
+      animation: swim linear infinite;
+    }
+    @keyframes swim {
+      0%   { transform: translateX(-120px) scaleX(1); }
+      49%  { transform: translateX(calc(100vw + 120px)) scaleX(1); }
+      50%  { transform: translateX(calc(100vw + 120px)) scaleX(-1); }
+      99%  { transform: translateX(-120px) scaleX(-1); }
+      100% { transform: translateX(-120px) scaleX(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(232,244,248,0.4);
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+      animation: fadeUp 1s 0.6s ease both;
+    }
+    .scroll-dot {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+      animation: scrollLine 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50%       { transform: scaleY(0.5); opacity: 0.4; }
+    }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+
+    .section-label {
+      font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .section-sub {
+      color: rgba(232,244,248,0.55);
+      font-size: 0.98rem; line-height: 1.75;
+      max-width: 480px;
+    }
+
+    /* ── STATS ── */
+    .stats {
+      padding: 80px 60px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--ocean);
+      border-top: 1px solid rgba(0,212,232,0.12);
+      border-bottom: 1px solid rgba(0,212,232,0.12);
+    }
+    .stat {
+      padding: 40px;
+      text-align: center;
+      border-right: 1px solid rgba(0,212,232,0.1);
+      transition: background 0.3s;
+    }
+    .stat:last-child { border-right: none; }
+    .stat:hover { background: rgba(0,212,232,0.05); }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 700;
+      color: var(--cyan);
+      display: block; line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(232,244,248,0.45);
+    }
+
+    /* ── SERVICES ── */
+    .services { padding: 120px 60px; }
+    .services-header { text-align: center; margin-bottom: 70px; }
+    .services-header .section-sub { margin: 0 auto; max-width: 520px; }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .service-card {
+      background: linear-gradient(160deg, rgba(5,58,96,0.6), rgba(3,13,26,0.8));
+      border: 1px solid rgba(0,212,232,0.12);
+      border-radius: 20px;
+      padding: 44px 36px;
+      position: relative; overflow: hidden;
+      transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0; transition: opacity 0.35s;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,212,232,0.35);
+      box-shadow: 0 20px 50px rgba(0,212,232,0.1);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      font-size: 2.4rem; margin-bottom: 24px;
+      display: inline-block;
+      filter: drop-shadow(0 0 12px rgba(0,212,232,0.5));
+    }
+    .service-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; margin-bottom: 14px;
+    }
+    .service-card p {
+      font-size: 0.9rem; line-height: 1.7;
+      color: rgba(232,244,248,0.55);
+    }
+    .service-card .tag {
+      display: inline-block; margin-top: 24px;
+      font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--cyan);
+      padding: 4px 14px;
+      border: 1px solid rgba(0,212,232,0.3);
+      border-radius: 30px;
+    }
+
+    /* ── FEATURED ── */
+    .featured {
+      padding: 120px 60px;
+      background: var(--ocean);
+    }
+    .featured-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .featured-visual {
+      position: relative;
+      height: 460px;
+    }
+    .tank {
+      position: absolute; inset: 0;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #042e52, #021a30);
+      border: 1px solid rgba(0,212,232,0.2);
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,212,232,0.1), inset 0 0 80px rgba(0,212,232,0.05);
+    }
+    .tank-water {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 100%, rgba(10,143,160,0.3), transparent),
+        radial-gradient(ellipse 50% 30% at 20% 60%, rgba(0,100,160,0.2), transparent),
+        radial-gradient(ellipse 40% 25% at 75% 40%, rgba(0,212,232,0.1), transparent);
+      animation: waterShift 6s ease-in-out infinite alternate;
+    }
+    @keyframes waterShift {
+      0%   { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .tank-coral {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 130px;
+    }
+    .tank-label {
+      position: absolute; bottom: 20px; right: 20px;
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(0,212,232,0.6);
+      background: rgba(3,13,26,0.6);
+      padding: 6px 14px; border-radius: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .featured-text .section-sub { margin-bottom: 36px; }
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .feature-list li {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 0.92rem; color: rgba(232,244,248,0.75);
+    }
+    .feature-list li::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* ── GALLERY ── */
+    .gallery { padding: 120px 60px; }
+    .gallery-header { text-align: center; margin-bottom: 60px; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 220px 220px;
+      gap: 14px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .gallery-item {
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      background: var(--ocean);
+      border: 1px solid rgba(0,212,232,0.1);
+      cursor: none;
+      transition: transform 0.35s, box-shadow 0.35s;
+    }
+    .gallery-item:hover {
+      transform: scale(1.02);
+      box-shadow: 0 16px 40px rgba(0,212,232,0.15);
+    }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(4) { grid-column: span 2; }
+    .gallery-inner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+    }
+    .gallery-emoji { font-size: 3rem; filter: drop-shadow(0 0 16px rgba(0,212,232,0.6)); }
+    .gallery-cap {
+      font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(232,244,248,0.5);
+    }
+    .g1 { background: linear-gradient(160deg, #042e52 0%, #04223d 100%); }
+    .g2 { background: linear-gradient(160deg, #053045 0%, #021a2e 100%); }
+    .g3 { background: linear-gradient(160deg, #062840 0%, #03182c 100%); }
+    .g4 { background: linear-gradient(160deg, #042e52 0%, #04223d 100%); }
+    .g5 { background: linear-gradient(160deg, #043246 0%, #021e30 100%); }
+    .g6 { background: linear-gradient(160deg, #053645 0%, #031a28 100%); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials {
+      padding: 120px 60px;
+      background: var(--ocean);
+    }
+    .testimonials-header { text-align: center; margin-bottom: 60px; }
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .tcard {
+      background: rgba(3,13,26,0.7);
+      border: 1px solid rgba(0,212,232,0.1);
+      border-radius: 20px; padding: 36px;
+      transition: border-color 0.3s;
+    }
+    .tcard:hover { border-color: rgba(0,212,232,0.3); }
+    .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 18px; }
+    .tcard blockquote {
+      font-size: 0.92rem; line-height: 1.75;
+      color: rgba(232,244,248,0.7);
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+    .tcard-author { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .author-name { font-size: 0.88rem; font-weight: 500; }
+    .author-role { font-size: 0.75rem; color: rgba(232,244,248,0.4); }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 140px 60px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(10,143,160,0.18) 0%, transparent 70%);
+    }
+    .cta-section .section-title { font-size: clamp(2.2rem, 5vw, 4rem); margin-bottom: 24px; }
+    .cta-section p {
+      color: rgba(232,244,248,0.55); font-size: 1rem;
+      max-width: 500px; margin: 0 auto 48px; line-height: 1.75;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(2,10,20,0.95);
+      border-top: 1px solid rgba(0,212,232,0.1);
+      padding: 70px 60px 40px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px; margin-bottom: 60px;
+    }
+    .footer-brand p {
+      font-size: 0.88rem; line-height: 1.8;
+      color: rgba(232,244,248,0.45);
+      margin-top: 16px; max-width: 260px;
+    }
+    .footer-socials { display: flex; gap: 12px; margin-top: 24px; }
+    .social-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,212,232,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; text-decoration: none; color: var(--cream);
+      transition: all 0.3s;
+    }
+    .social-icon:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0,212,232,0.3);
+    }
+    .footer-col h4 {
+      font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 22px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a {
+      color: rgba(232,244,248,0.45); text-decoration: none;
+      font-size: 0.88rem; transition: color 0.3s;
+    }
+    .footer-col ul a:hover { color: var(--cream); }
+    .footer-bottom {
+      border-top: 1px solid rgba(232,244,248,0.08);
+      padding-top: 30px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-bottom p { font-size: 0.78rem; color: rgba(232,244,248,0.3); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .stats { grid-template-columns: repeat(2,1fr); padding: 40px 24px; }
+      .services { padding: 80px 24px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .featured { padding: 80px 24px; }
+      .featured-inner { grid-template-columns: 1fr; }
+      .featured-visual { height: 300px; }
+      .gallery { padding: 80px 24px; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-item:nth-child(1) { grid-column: span 1; }
+      .gallery-item:nth-child(4) { grid-column: span 1; }
+      .testimonials { padding: 80px 24px; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .cta-section { padding: 80px 24px; }
+      footer { padding: 60px 24px 30px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Ambient -->
+<div class="shimmer-bg"></div>
+<div class="bubbles" id="bubbles"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🐠</div>
+    <div class="logo-text"><span>Blue Racks</span> Aquarium</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Visit Us</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- Floating fish -->
+  <div class="fish-float" style="top:30%;font-size:2rem;animation-duration:22s;animation-delay:-5s;">🐟</div>
+  <div class="fish-float" style="top:55%;font-size:1.4rem;animation-duration:30s;animation-delay:-12s;opacity:0.4;">🐡</div>
+  <div class="fish-float" style="top:20%;font-size:1.2rem;animation-duration:18s;animation-delay:-8s;opacity:0.5;">🐠</div>
+  <div class="fish-float" style="top:70%;font-size:1.7rem;animation-duration:26s;animation-delay:-3s;opacity:0.35;">🦈</div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Welcome to the Deep</div>
+    <h1>Where <em>Ocean Life</em><br>Comes Home</h1>
+    <p>Blue Racks Aquarium brings the beauty of freshwater life to your world — expert-curated aquariums, rare freshwater species, and professional care you can trust.</p>
+    <div class="hero-actions">
+      <a href="#gallery" class="btn-primary">Explore Our World</a>
+      <a href="#contact" class="btn-ghost">Book a Consultation</a>
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <div class="hero-fish">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:rgba(4,34,61,0);"/>
+          <stop offset="100%" style="stop-color:#04223d;"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#waveGrad)" d="M0,160 C360,260 1080,60 1440,160 L1440,320 L0,320 Z"/>
+      <path fill="rgba(0,212,232,0.06)" d="M0,200 C400,100 1040,280 1440,180 L1440,320 L0,320 Z"/>
+    </svg>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Dive In</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Species Available</span></div>
+  <div class="stat"><span class="stat-num">15+</span><span class="stat-label">Years Experience</span></div>
+  <div class="stat"><span class="stat-num">2K+</span><span class="stat-label">Happy Customers</span></div>
+  <div class="stat"><span class="stat-num">98%</span><span class="stat-label">Satisfaction Rate</span></div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header">
+    <p class="section-label">What We Offer</p>
+    <h2 class="section-title">Full-Service Aquarium<br>Expertise</h2>
+    <p class="section-sub">From custom tank design to daily care, we cover every aspect of your aquatic journey.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🐠</div>
+      <h3>Exotic Fish Sales</h3>
+      <p>Discover hundreds of rare and beautiful freshwater species — from vibrant cichlids and bettas to majestic discus and arowana, carefully sourced for health and vibrancy.</p>
+      <span class="tag">Shop Now</span>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🌿</div>
+      <h3>Aquatic Plants & Décor</h3>
+      <p>Premium live freshwater plants, driftwood, rocks, and substrates to build lush, thriving planted tanks that look stunning every day.</p>
+      <span class="tag">Browse Collection</span>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🏗️</div>
+      <h3>Custom Tank Design</h3>
+      <p>Our designers work with you to create custom aquariums — from compact nano tanks to breathtaking 1000-gallon showpieces.</p>
+      <span class="tag">Get a Quote</span>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔧</div>
+      <h3>Maintenance & Care</h3>
+      <p>Weekly or bi-weekly professional maintenance plans keep your tank in peak condition — water testing, cleaning, and livestock checks included.</p>
+      <span class="tag">Learn More</span>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💊</div>
+      <h3>Fish Health Clinic</h3>
+      <p>Experienced aquarists diagnose and treat disease, parasites, and stress-related conditions to keep your fish thriving long-term.</p>
+      <span class="tag">Get Help</span>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📦</div>
+      <h3>Supplies & Equipment</h3>
+      <p>Top-brand filters, lighting, substrates, food, and accessories — everything you need under one roof at competitive prices.</p>
+      <span class="tag">Shop Supplies</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured" id="about">
+  <div class="featured-inner">
+    <div class="featured-visual">
+      <div class="tank">
+        <div class="tank-water"></div>
+        <div class="tank-coral">
+          <svg viewBox="0 0 500 130" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <!-- Corals -->
+            <ellipse cx="60" cy="110" rx="40" ry="15" fill="rgba(10,100,130,0.5)"/>
+            <path d="M40,110 Q50,60 60,40 Q70,60 80,110" fill="rgba(0,180,160,0.4)"/>
+            <path d="M55,100 Q58,70 63,55 Q68,70 71,100" fill="rgba(0,200,180,0.5)"/>
+            <ellipse cx="160" cy="115" rx="30" ry="12" fill="rgba(15,80,110,0.5)"/>
+            <path d="M140,115 Q152,75 162,55 Q170,75 180,115" fill="rgba(180,50,80,0.35)"/>
+            <path d="M155,110 Q160,80 165,70 Q170,80 175,110" fill="rgba(200,70,90,0.4)"/>
+            <ellipse cx="280" cy="112" rx="50" ry="14" fill="rgba(5,70,100,0.5)"/>
+            <path d="M250,112 Q265,55 280,35 Q295,55 310,112" fill="rgba(0,160,140,0.45)"/>
+            <path d="M270,110 Q277,75 283,55 Q290,75 295,110" fill="rgba(0,190,170,0.5)"/>
+            <path d="M260,112 Q267,85 272,72 Q277,85 280,112" fill="rgba(0,210,190,0.4)"/>
+            <ellipse cx="420" cy="115" rx="45" ry="13" fill="rgba(8,60,90,0.5)"/>
+            <path d="M395,115 Q407,65 420,45 Q433,65 445,115" fill="rgba(160,40,70,0.35)"/>
+            <path d="M410,113 Q416,80 422,65 Q428,80 433,113" fill="rgba(180,60,80,0.4)"/>
+            <!-- Stones / sand -->
+            <ellipse cx="100" cy="124" rx="80" ry="9" fill="rgba(3,30,50,0.6)"/>
+            <ellipse cx="350" cy="124" rx="100" ry="9" fill="rgba(3,30,50,0.6)"/>
+            <!-- Small fish -->
+            <ellipse cx="200" cy="70" rx="14" ry="7" fill="rgba(0,212,232,0.5)"/>
+            <polygon points="214,70 222,60 222,80" fill="rgba(0,212,232,0.4)"/>
+            <ellipse cx="340" cy="45" rx="10" ry="5" fill="rgba(240,185,74,0.6)"/>
+            <polygon points="350,45 357,38 357,52" fill="rgba(240,185,74,0.5)"/>
+          </svg>
+        </div>
+        <div class="tank-label">Blue Racks Showcase Tank</div>
+      </div>
+    </div>
+    <div class="featured-text">
+      <p class="section-label">Our Philosophy</p>
+      <h2 class="section-title">Passion Meets<br>Precision</h2>
+      <p class="section-sub">Founded by freshwater enthusiasts and lifelong hobbyists, Blue Racks Aquarium is dedicated to sustainable sourcing, animal welfare, and giving you the most jaw-dropping freshwater aquariums possible.</p>
+      <ul class="feature-list">
+        <li>Sustainably and ethically sourced freshwater species</li>
+        <li>Certified aquarists on staff every day</li>
+        <li>Advanced quarantine & acclimation protocols</li>
+        <li>Ongoing customer support & education</li>
+        <li>Eco-friendly products and plant-safe practices</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header">
+    <p class="section-label">Our Collection</p>
+    <h2 class="section-title">A World Beneath</h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item g1">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🐟</div>
+        <div class="gallery-cap">Discus & Cichlids</div>
+      </div>
+    </div>
+    <div class="gallery-item g2">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🌿</div>
+        <div class="gallery-cap">Planted Tank Setups</div>
+      </div>
+    </div>
+    <div class="gallery-item g3">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🐠</div>
+        <div class="gallery-cap">Betta Showcase</div>
+      </div>
+    </div>
+    <div class="gallery-item g4">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🦐</div>
+        <div class="gallery-cap">Freshwater Shrimp</div>
+      </div>
+    </div>
+    <div class="gallery-item g5">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🐡</div>
+        <div class="gallery-cap">Goldfish & Koi</div>
+      </div>
+    </div>
+    <div class="gallery-item g6">
+      <div class="gallery-inner">
+        <div class="gallery-emoji">🌱</div>
+        <div class="gallery-cap">Aquascape Garden</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="reviews">
+  <div class="testimonials-header">
+    <p class="section-label">Customer Love</p>
+    <h2 class="section-title">Stories from the Deep</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="tcard">
+      <div class="stars">★★★★★</div>
+      <blockquote>"Blue Racks transformed my living room with a stunning 300-gallon planted freshwater tank. The team's knowledge and care is unmatched — my fish have never looked healthier."</blockquote>
+      <div class="tcard-author">
+        <div class="avatar">🌿</div>
+        <div><div class="author-name">Marcus T.</div><div class="author-role">Planted Tank Owner</div></div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="stars">★★★★★</div>
+      <blockquote>"I've been keeping fish for 20 years and Blue Racks is the only store I trust. Their stock is incredible and the staff actually know what they're talking about."</blockquote>
+      <div class="tcard-author">
+        <div class="avatar">🐟</div>
+        <div><div class="author-name">Priya K.</div><div class="author-role">Hobbyist Aquarist</div></div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="stars">★★★★★</div>
+      <blockquote>"We hired Blue Racks to install a tank in our restaurant lobby. Guests are absolutely mesmerized every single time. Worth every penny."</blockquote>
+      <div class="tcard-author">
+        <div class="avatar">🦀</div>
+        <div><div class="author-name">David R.</div><div class="author-role">Restaurant Owner</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <p class="section-label">Dive In</p>
+  <h2 class="section-title">Ready to Build Your<br><em style="color:var(--cyan);">Dream Aquarium?</em></h2>
+  <p>Whether you're a first-time fish keeper or a seasoned freshwater enthusiast, our team is here to help you create something extraordinary.</p>
+  <div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;">
+    <a href="tel:+15550001234" class="btn-primary">📞 Call Us Today</a>
+    <a href="/cdn-cgi/l/email-protection#177f727b7b7857757b62726576747c6476666276657e627a3974787a" class="btn-ghost">✉ Email Us</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">
+        <div class="logo-icon">🐠</div>
+        <div class="logo-text"><span>Blue Racks</span> Aquarium</div>
+      </div>
+      <p>Your premier destination for freshwater fish, aquatic plants, expert aquarium services, and everything you need for a thriving tank.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-icon">𝕏</a>
+        <a href="#" class="social-icon">f</a>
+        <a href="#" class="social-icon">📷</a>
+        <a href="#" class="social-icon">▶</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Fish Sales</a></li>
+        <li><a href="#">Aquatic Plants & Décor</a></li>
+        <li><a href="#">Custom Tanks</a></li>
+        <li><a href="#">Maintenance Plans</a></li>
+        <li><a href="#">Health Clinic</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Team</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Visit Us</h4>
+      <ul>
+        <li><a href="#">📍 123 Ocean Drive</a></li>
+        <li><a href="#">🕐 Mon–Sat: 9am – 7pm</a></li>
+        <li><a href="#">📞 (555) 000-1234</a></li>
+        <li><a href="#">✉ <span class="__cf_email__" data-cfemail="2e464b4242416e4c425b4b5c4f4d454f5f5b4f5c475b43004d4143">[email&#160;protected]</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Blue Racks Aquarium. All rights reserved.</p>
+    <p style="color:rgba(232,244,248,0.5);">Owner: <span style="color:var(--cyan);font-weight:500;">Srinath Rao</span></p>
+    <p>Privacy Policy · Terms of Service</p>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  // Bubbles
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 6 + Math.random() * 24;
+  
